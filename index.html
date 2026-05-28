@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alogorithm — Advanced AI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root {
+  --bg-void:#09090b;--bg-deep:#0e0e11;--bg-panel:rgba(14,14,17,0.92);--bg-glass:rgba(255,255,255,0.04);--bg-glass-h:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.08);--border-bright:rgba(249,115,22,0.45);
+  --accent:#f97316;--accent-dark:#ea6a0a;--accent-light:#fb923c;--accent-glow:rgba(249,115,22,0.18);--gradient-main:linear-gradient(135deg,#f97316 0%,#fb923c 100%);
+  --text-primary:#fafafa;--text-secondary:#a1a1aa;--text-muted:#52525b;
+  --user-bubble:rgba(249,115,22,0.12);--ai-bubble:rgba(255,255,255,0.04);
+  --sidebar-w:272px;--radius-lg:14px;--radius-md:10px;--radius-sm:7px;
+  --font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --shadow-glow:0 0 32px rgba(249,115,22,0.1);--orb-op:0.13;
+}
+[data-theme="light"] {
+  --bg-void:#ffffff;--bg-deep:#f8f8f5;--bg-panel:rgba(255,255,255,0.96);--bg-glass:rgba(0,0,0,0.03);--bg-glass-h:rgba(0,0,0,0.06);--border:rgba(0,0,0,0.08);--border-bright:rgba(249,115,22,0.5);
+  --accent:#ea6a0a;--accent-dark:#c2560a;--accent-light:#f97316;--accent-glow:rgba(249,115,22,0.12);--gradient-main:linear-gradient(135deg,#ea6a0a 0%,#f97316 100%);
+  --text-primary:#18181b;--text-secondary:#52525b;--text-muted:#a1a1aa;
+  --user-bubble:rgba(249,115,22,0.08);--ai-bubble:rgba(0,0,0,0.03);
+  --shadow-glow:0 0 32px rgba(249,115,22,0.12);--orb-op:0.06;
+}
+html,body{height:100%;font-family:var(--font-body);background:var(--bg-void);color:var(--text-primary);overflow:hidden;transition:background .3s,color .3s;}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(100px);opacity:var(--orb-op);pointer-events:none;animation:orb-drift 20s ease-in-out infinite alternate;transition:opacity .3s;}
+.bg-orb.o1{width:500px;height:500px;background:#f97316;top:-180px;left:-80px;animation-duration:22s;}
+.bg-orb.o2{width:400px;height:400px;background:#9a3412;bottom:-120px;right:-60px;animation-duration:18s;animation-delay:-8s;}
+.bg-orb.o3{width:300px;height:300px;background:#fb923c;top:45%;left:38%;animation-duration:25s;animation-delay:-4s;}
+@keyframes orb-drift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(50px,35px) scale(1.08);}}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(249,115,22,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,0.025) 1px,transparent 1px);background-size:56px 56px;z-index:0;pointer-events:none;transition:opacity .3s;}
+[data-theme="light"] body::before{opacity:0.5;}
+#app{position:relative;z-index:1;display:flex;height:100vh;width:100%;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-panel);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px;gap:6px;transition:transform .35s cubic-bezier(.4,0,.2,1),background .3s,border-color .3s;position:relative;z-index:10;}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:6px 10px 18px;border-bottom:1px solid var(--border);margin-bottom:6px;}
+.logo-icon{width:34px;height:34px;background:var(--gradient-main);border-radius:9px;display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 18px rgba(249,115,22,0.4);}
+.logo-icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.logo-text{font-family:var(--font-display);font-weight:800;font-size:16px;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.4px;}
+.logo-badge{font-size:9px;font-weight:700;color:var(--accent);background:var(--accent-glow);border:1px solid rgba(249,115,22,0.3);border-radius:4px;padding:2px 5px;letter-spacing:.7px;text-transform:uppercase;margin-left:auto;}
+.sb-btn{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-glass);color:var(--text-secondary);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;text-align:left;width:100%;position:relative;overflow:hidden;}
+.sb-btn:hover{border-color:var(--border-bright);color:var(--text-primary);transform:translateX(2px);box-shadow:var(--shadow-glow);}
+.sb-btn .btn-icon{display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-btn .btn-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.sb-btn span{position:relative;z-index:1;}
+.sb-btn.primary{background:var(--gradient-main);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 4px 18px rgba(249,115,22,0.3);}
+.sb-btn.primary .btn-icon svg{stroke:#fff;}
+.sb-btn.primary:hover{transform:translateX(2px) scale(1.01);box-shadow:0 6px 24px rgba(249,115,22,0.45);}
+.sb-divider{height:1px;background:var(--border);margin:6px 0;}
+.sb-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted);padding:4px 12px;margin-top:2px;}
+.history-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:12.5px;cursor:pointer;transition:all .18s;border:1px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.history-item svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;flex-shrink:0;}
+.history-item:hover{background:var(--bg-glass-h);color:var(--text-primary);border-color:var(--border);}
+.history-item.active{background:var(--accent-glow);border-color:rgba(249,115,22,0.25);color:var(--accent);}
+.sb-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;}
+#header{display:flex;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--bg-panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);gap:10px;transition:background .3s,border-color .3s;}
+#menu-toggle{display:none;background:var(--bg-glass);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px;cursor:pointer;color:var(--text-secondary);transition:all .2s;}
+#menu-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+#menu-toggle:hover{color:var(--text-primary);border-color:var(--border-bright);}
+.header-title{font-family:var(--font-display);font-weight:700;font-size:15px;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-sub{font-size:11.5px;color:var(--text-muted);margin-left:3px;}
+.header-actions{margin-left:auto;display:flex;gap:7px;align-items:center;}
+.icon-btn{background:var(--bg-glass);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 11px;cursor:pointer;color:var(--text-secondary);font-size:12.5px;font-family:var(--font-body);font-weight:500;display:flex;align-items:center;gap:5px;transition:all .2s;}
+.icon-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.icon-btn:hover{color:var(--text-primary);border-color:var(--border-bright);background:var(--bg-glass-h);}
+#theme-toggle{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--bg-glass);border:1px solid var(--border);cursor:pointer;display:grid;place-items:center;transition:all .22s;flex-shrink:0;position:relative;overflow:hidden;}
+#theme-toggle:hover{border-color:var(--border-bright);background:var(--bg-glass-h);box-shadow:var(--shadow-glow);}
+#theme-toggle .t-icon{position:absolute;display:grid;place-items:center;transition:opacity .25s,transform .3s;}
+#theme-toggle .t-icon svg{width:16px;height:16px;fill:none;stroke:var(--text-secondary);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+[data-theme="dark"] #theme-toggle .icon-sun{opacity:1;transform:rotate(0deg);}
+[data-theme="dark"] #theme-toggle .icon-moon{opacity:0;transform:rotate(90deg) scale(.4);}
+[data-theme="light"] #theme-toggle .icon-sun{opacity:0;transform:rotate(-90deg) scale(.4);}
+[data-theme="light"] #theme-toggle .icon-moon{opacity:1;transform:rotate(0deg);}
+
+/* CHAT */
+#chat-container{flex:1;overflow-y:auto;padding:28px 22px;scroll-behavior:smooth;display:flex;flex-direction:column;background:var(--bg-deep);transition:background .3s;}
+#chat-container::-webkit-scrollbar{width:3px;}
+#chat-container::-webkit-scrollbar-track{background:transparent;}
+#chat-container::-webkit-scrollbar-thumb{background:rgba(249,115,22,0.25);border-radius:99px;}
+#welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:calc(100vh - 200px);gap:18px;text-align:center;animation:fade-up .55s ease both;}
+.welcome-orb{width:76px;height:76px;border-radius:22px;background:var(--gradient-main);display:grid;place-items:center;box-shadow:0 0 48px rgba(249,115,22,0.35),0 0 90px rgba(249,115,22,0.1);animation:float-orb 4s ease-in-out infinite;}
+.welcome-orb svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+@keyframes float-orb{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+.welcome-title{font-family:var(--font-display);font-size:clamp(26px,4vw,40px);font-weight:800;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.15;}
+.welcome-sub{font-size:14.5px;color:var(--text-secondary);max-width:420px;line-height:1.65;}
+.welcome-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:540px;margin-top:6px;}
+.chip{padding:8px 15px;border-radius:99px;border:1px solid var(--border);background:var(--bg-glass);font-size:12.5px;color:var(--text-secondary);cursor:pointer;transition:all .2s;backdrop-filter:blur(8px);display:flex;align-items:center;gap:6px;}
+.chip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;flex-shrink:0;}
+.chip:hover{border-color:var(--border-bright);color:var(--accent);background:var(--accent-glow);transform:translateY(-2px);}
+.msg-row{display:flex;gap:12px;margin-bottom:18px;animation:fade-up .28s ease both;}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.msg-row.user{flex-direction:row-reverse;}
+.msg-row.ai{flex-direction:row;}
+.avatar{width:32px;height:32px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;align-self:flex-end;}
+.avatar svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.avatar.ai-av{background:var(--gradient-main);box-shadow:0 0 14px rgba(249,115,22,0.3);}
+.avatar.user-av{background:linear-gradient(135deg,#71717a,#52525b);}
+.bubble{max-width:min(500px,74%);padding:12px 16px;border-radius:var(--radius-lg);font-size:14px;line-height:1.7;word-break:break-word;}
+.bubble.ai-bubble{background:var(--ai-bubble);border:1px solid var(--border);border-bottom-left-radius:3px;color:var(--text-primary);backdrop-filter:blur(8px);}
+.bubble.user-bubble{background:var(--user-bubble);border:1px solid rgba(249,115,22,0.2);border-bottom-right-radius:3px;color:var(--text-primary);}
+.bubble-meta{font-size:10px;color:var(--text-muted);margin-top:4px;display:flex;align-items:center;gap:4px;}
+.msg-row.user .bubble-meta{justify-content:flex-end;}
+.typing-bubble{display:flex;align-items:center;gap:5px;padding:14px 18px;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:typing-bounce 1.2s ease-in-out infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;opacity:.7;}
+.typing-dot:nth-child(3){animation-delay:.4s;opacity:.5;}
+@keyframes typing-bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-7px);}}
+
+/* INPUT AREA — FIX: textarea vertically centered */
+#input-area{padding:14px 22px 18px;border-top:1px solid var(--border);background:var(--bg-panel);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:background .3s,border-color .3s;}
+#input-wrapper{display:flex;align-items:center;gap:9px;background:var(--bg-glass);border:1px solid var(--border);border-radius:var(--radius-lg);padding:9px 11px;transition:border-color .2s,box-shadow .2s;}
+#input-wrapper:focus-within{border-color:rgba(249,115,22,0.45);box-shadow:0 0 0 3px rgba(249,115,22,0.07);}
+#msg-input{flex:1;background:transparent;border:none;outline:none;color:var(--text-primary);font-family:var(--font-body);font-size:14px;line-height:1.55;resize:none;max-height:140px;min-height:22px;scrollbar-width:none;vertical-align:middle;display:block;}
+#msg-input::placeholder{color:var(--text-muted);}
+#msg-input::-webkit-scrollbar{display:none;}
+#send-btn{width:34px;height:34px;border-radius:9px;background:var(--gradient-main);border:none;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:all .2s;box-shadow:0 4px 14px rgba(249,115,22,0.35);}
+#send-btn:hover:not(:disabled){transform:scale(1.08);box-shadow:0 6px 20px rgba(249,115,22,0.5);}
+#send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+#send-btn svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.input-hint{font-size:10.5px;color:var(--text-muted);text-align:center;margin-top:9px;}
+.input-hint span{color:var(--text-secondary);}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);z-index:9;}
+::selection{background:rgba(249,115,22,0.25);}
+@media(max-width:720px){
+  #sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);z-index:20;width:260px;}
+  #sidebar.open{transform:translateX(0);}
+  #menu-toggle{display:flex;}
+  #overlay.visible{display:block;}
+  #chat-container{padding:18px 13px;}
+  #input-area{padding:11px 13px 15px;}
+  .bubble{max-width:83%;}
+  #header{padding:11px 13px;}
+}
+</style>
+</head>
+<body>
+<div class="bg-orb o1"></div>
+<div class="bg-orb o2"></div>
+<div class="bg-orb o3"></div>
+<div id="overlay"></div>
+<div id="app">
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <span class="logo-text">Alogorithm</span>
+      <span class="logo-badge">AI</span>
+    </div>
+    <button class="sb-btn primary" onclick="newChat()">
+      <span class="btn-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+      <span>New Chat</span>
+    </button>
+    <button class="sb-btn" onclick="clearChat()">
+      <span class="btn-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></span>
+      <span>Clear Chat</span>
+    </button>
+    <div class="sb-divider"></div>
+    <div class="sb-label">Recent Chats</div>
+    <div id="history-list"></div>
+    <div class="sb-footer"></div>
+  </aside>
+
+  <main id="main">
+    <header id="header">
+      <button id="menu-toggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="header-title">Alogorithm</div>
+        <span class="header-sub">— Advanced AI</span>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+          <span class="t-icon icon-sun">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </span>
+          <span class="t-icon icon-moon">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+          </span>
+        </button>
+        <button class="icon-btn" onclick="newChat()" title="New chat">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New
+        </button>
+        <button class="icon-btn" onclick="clearChat()" title="Clear">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          Clear
+        </button>
+      </div>
+    </header>
+    <div id="chat-container"></div>
+    <div id="input-area">
+      <div id="input-wrapper">
+        <textarea id="msg-input" placeholder="Ask Alogorithm anything…" rows="1"></textarea>
+        <button id="send-btn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <p class="input-hint"><span>Enter</span> to send &nbsp;·&nbsp; <span>Shift+Enter</span> for new line</p>
+    </div>
+  </main>
+</div>
+
+<script>
+const SARVAM_API_KEY = "sk_4qseafcn_qEjVnNjDTOtNHDF5TCNq88uC";
+
+const IDENTITY_TRIGGERS = [
+  "who are you","who r u","what are you",
+  "tum kon ho","tum kaun ho","tumhara naam",
+  "who made you","who created you","who built you",
+  "kisne banaya tumhe","kisne banaya","kisi ne banaya",
+  "aapko kisne banaya","apko kisne banaya"
+];
+const IDENTITY_REPLY = "I am <strong>Alogorithm</strong> — an advanced AI assistant created for the YouTube channel <strong>'The Ai Algorithm'</strong>.";
+
+let messages = [];
+let chatHistory = [];
+let currentId = null;
+let isWaiting = false;
+
+const chatEl    = () => document.getElementById('chat-container');
+const inputEl   = () => document.getElementById('msg-input');
+const sendBtnEl = () => document.getElementById('send-btn');
+const historyEl = () => document.getElementById('history-list');
+const sidebarEl = () => document.getElementById('sidebar');
+const overlayEl = () => document.getElementById('overlay');
+
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function slugify(t){return t.length>32?t.slice(0,32)+'…':t;}
+
+const CHIP_ICONS = {
+  quantum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>',
+  code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  internet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>',
+  idea:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 01-1 1H9a1 1 0 01-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="8.5" cy="10" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/><path d="M8.5 13.5s1 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>'
+};
+
+const SUGGESTIONS = [
+  {icon:'quantum',text:'Explain quantum computing'},
+  {icon:'code',text:'Write a Python sorting algorithm'},
+  {icon:'internet',text:'How does the internet work?'},
+  {icon:'idea',text:'Give me startup ideas for 2025'},
+  {icon:'ai',text:'Describe the future of AI art'},
+  {icon:'chart',text:'Explain machine learning simply'}
+];
+
+function showWelcome(){
+  chatEl().innerHTML=`
+    <div id="welcome">
+      <div class="welcome-orb">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="welcome-title">Hello, I'm Alogorithm</div>
+      <p class="welcome-sub">Your advanced AI assistant — powered by cutting-edge language models. Ask me anything.</p>
+      <div class="welcome-chips">
+        ${SUGGESTIONS.map(s=>`<div class="chip" onclick="quickSend('${s.text.replace(/'/g,"\\'")}')">
+          ${CHIP_ICONS[s.icon]||''} ${s.text}
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function quickSend(text){inputEl().value=text;sendMessage();}
+
+const AI_AVATAR_SVG = '<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+const USER_AVATAR_SVG = '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+function addMessage(role,html,animate=true){
+  const w=document.getElementById('welcome');
+  if(w)w.remove();
+  const isUser=role==='user';
+  const row=document.createElement('div');
+  row.className=`msg-row ${isUser?'user':'ai'}`;
+  if(!animate)row.style.animationDuration='0s';
+  row.innerHTML=`
+    <div class="avatar ${isUser?'user-av':'ai-av'}">${isUser?USER_AVATAR_SVG:AI_AVATAR_SVG}</div>
+    <div>
+      <div class="bubble ${isUser?'user-bubble':'ai-bubble'}">${html}</div>
+      <div class="bubble-meta">${now()}</div>
+    </div>`;
+  chatEl().appendChild(row);
+  scrollDown();
+  return row;
+}
+
+function addTypingIndicator(){
+  const w=document.getElementById('welcome');
+  if(w)w.remove();
+  const row=document.createElement('div');
+  row.className='msg-row ai';row.id='typing-row';
+  row.innerHTML=`
+    <div class="avatar ai-av">${AI_AVATAR_SVG}</div>
+    <div>
+      <div class="bubble ai-bubble typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>`;
+  chatEl().appendChild(row);
+  scrollDown();
+}
+
+function removeTypingIndicator(){const t=document.getElementById('typing-row');if(t)t.remove();}
+function scrollDown(){const c=chatEl();c.scrollTop=c.scrollHeight;}
+
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  localStorage.setItem('alg-theme',isDark?'light':'dark');
+}
+
+(function(){
+  const saved=localStorage.getItem('alg-theme');
+  if(saved)document.documentElement.setAttribute('data-theme',saved);
+})();
+
+function isIdentityQuestion(text){
+  const lower=text.toLowerCase().trim();
+  return IDENTITY_TRIGGERS.some(t=>lower.includes(t));
+}
+
+async function sendMessage(){
+  if(isWaiting)return;
+  const input=inputEl();
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';autoResize();setWaiting(true);
+  addMessage('user',escapeHTML(text));
+  messages.push({role:'user',content:text});
+  if(!currentId){
+    currentId=Date.now().toString();
+    chatHistory.unshift({id:currentId,title:slugify(text)});
+    renderHistory();
+  }
+  if(isIdentityQuestion(text)){
+    addTypingIndicator();
+    await sleep(900);
+    removeTypingIndicator();
+    addMessage('assistant',IDENTITY_REPLY);
+    messages.push({role:'assistant',content:IDENTITY_REPLY.replace(/<[^>]+>/g,'')});
+    setWaiting(false);return;
+  }
+  addTypingIndicator();
+  try{
+    const aiText=await callSarvam(messages);
+    removeTypingIndicator();
+    addMessage('assistant',formatAIText(aiText));
+    messages.push({role:'assistant',content:aiText});
+  }catch(err){
+    removeTypingIndicator();
+    addMessage('assistant',`<span style="color:#f87171">⚠ ${err.message||'Something went wrong. Please try again.'}</span>`);
+  }
+  setWaiting(false);
+}
+
+async function callSarvam(msgs){
+  const systemPrompt=`You are Alogorithm, an advanced AI assistant created for the YouTube channel 'The Ai Algorithm'. You are helpful, knowledgeable, creative, and concise. Respond in the same language the user uses. Format code with triple backticks.`;
+  const payload={model:"sarvam-m",messages:[{role:"system",content:systemPrompt},...msgs],max_tokens:1024,temperature:0.7};
+  const res=await fetch("https://api.sarvam.ai/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":`Bearer ${SARVAM_API_KEY}`,"api-subscription-key":SARVAM_API_KEY},
+    body:JSON.stringify(payload)
+  });
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`API error ${res.status}`);}
+  const data=await res.json();
+  return data.choices?.[0]?.message?.content||"I couldn't generate a response. Please try again.";
+}
+
+function escapeHTML(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function formatAIText(text){
+  text=text.replace(/```(\w*)\n([\s\S]*?)```/g,(_,lang,code)=>`<pre style="background:rgba(0,0,0,0.35);border:1px solid rgba(249,115,22,0.15);border-radius:8px;padding:11px 13px;margin:7px 0;overflow-x:auto;font-size:12.5px;font-family:monospace;color:#d4d4d8;line-height:1.5">${escapeHTML(code.trim())}</pre>`);
+  text=text.replace(/`([^`]+)`/g,'<code style="background:rgba(249,115,22,0.1);border-radius:4px;padding:1px 5px;font-family:monospace;font-size:12.5px;color:#fb923c">$1</code>');
+  text=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  text=text.replace(/\*(.*?)\*/g,'<em>$1</em>');
+  text=text.replace(/\n/g,'<br>');
+  return text;
+}
+
+function setWaiting(v){isWaiting=v;sendBtnEl().disabled=v;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function autoResize(){
+  const ta=inputEl();
+  ta.style.height='auto';
+  ta.style.height=Math.min(ta.scrollHeight,140)+'px';
+}
+function newChat(){messages=[];currentId=null;chatEl().innerHTML='';showWelcome();closeSidebarMobile();}
+function clearChat(){messages=[];chatHistory=[];currentId=null;chatEl().innerHTML='';renderHistory();showWelcome();closeSidebarMobile();}
+
+const CHAT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>';
+function renderHistory(){
+  const el=historyEl();
+  if(!chatHistory.length){
+    el.innerHTML='<div style="font-size:11.5px;color:var(--text-muted);padding:5px 12px;">No recent chats</div>';
+    return;
+  }
+  el.innerHTML=chatHistory.slice(0,12).map(h=>`
+    <div class="history-item${h.id===currentId?' active':''}" onclick="selectChat('${h.id}')">
+      ${CHAT_ICON} ${h.title}
+    </div>`).join('');
+}
+function selectChat(id){currentId=id;renderHistory();closeSidebarMobile();}
+function toggleSidebar(){sidebarEl().classList.toggle('open');overlayEl().classList.toggle('visible');}
+function closeSidebarMobile(){sidebarEl().classList.remove('open');overlayEl().classList.remove('visible');}
+
+document.getElementById('overlay').addEventListener('click',closeSidebarMobile);
+inputEl().addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+inputEl().addEventListener('input',autoResize);
+
+renderHistory();
+showWelcome();
+inputEl().focus();
+</script>
+</body>
+</html>
